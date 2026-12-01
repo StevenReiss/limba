@@ -211,9 +211,9 @@ List<File> getSources()
    Element r = rply.waitForXml();
    
    if (!IvyXml.isElement(r,"RESULT")) {
-      System.err.println("LIMBA: Problem getting project information: " +
+      IvyLog.logW("LIMBA","Problem getting project information: " +
             IvyXml.convertXmlToString(r));
-      System.exit(2);
+      return srcs;
     }
    
    for (Element pe : IvyXml.children(r,"PROJECT")) {
@@ -379,6 +379,9 @@ private final class CommandHandler implements MintHandler {
       Element xml = msg.getXml();
       String rslt = null;
       try {
+         if (cmd.equals("EXIT")) {
+            msg.replyTo("<EXITING/>");
+          }
          rslt = processCommand(cmd,xml);
        }
       catch (LimbaException e) {
