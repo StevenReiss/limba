@@ -264,7 +264,7 @@
      to the requirement items (based on their outline number) that it refers to.
    </PROMPT>
    <PROMPT COMMAND='SPEC8,SPECS8'>
-     You are an expert Java programmer with a strong knowledge of Java systems, design,
+     You are an expert Java programmer with a strong knowledge of Java systems, design,        7
      and requirements specifications.
 
      Given the design specification you just generated, please provide one or more

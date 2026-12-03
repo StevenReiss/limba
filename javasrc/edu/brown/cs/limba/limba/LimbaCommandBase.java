@@ -25,8 +25,10 @@ package edu.brown.cs.limba.limba;
 import java.io.File;
 import java.io.IOException;
 import java.net.http.HttpTimeoutException;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.w3c.dom.Element;
@@ -576,14 +578,21 @@ private class CommandSpec extends CommandQuery {
 
 private class CommandProject extends CommandBase {
    
+   List<String> file_set;
+   
    CommandProject(Element xml) {
       super(xml);
+      file_set = null;
+      for (Element felt : IvyXml.children(xml,"FILE")) {
+         if (file_set == null) file_set = new ArrayList<>();
+         file_set.add(IvyXml.getText(felt));
+       }
     }
    
    @Override public String getCommandName()             { return "PROJECT"; }
    
    @Override public void localProcess(IvyXmlWriter xw) {
-      limba_main.setupRag();
+      limba_main.setupRag(file_set);
     }
    
 }       // end of inner class CommandProject

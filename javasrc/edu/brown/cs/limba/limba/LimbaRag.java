@@ -41,6 +41,7 @@ import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.loader.FileSystemDocumentLoader;
 import dev.langchain4j.data.document.splitter.DocumentByLineSplitter;
 import dev.langchain4j.data.document.splitter.DocumentByRegexSplitter;
+import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
 import dev.langchain4j.rag.content.Content;
@@ -377,28 +378,68 @@ private String getUID(File f)
 
 private DocumentSplitter getSplitter()
 {
-   DocumentSplitter splitter1 = new DocumentByLineSplitter(128,4);
+   return new MultiTypeDocumentSplitter();
    
+// DocumentSplitter splitter1 = new DocumentByLineSplitter(128,4);
+// 
    // and may need refinement for complex real-world code.
-   String regex = "(?=\\s*(public|protected|private|static|void|int|String).*\\w+\\s*\\([^)]*\\)\\s*\\{)";
-   
+// String regex = "(?=\\s*(public|protected|private|static|void|int|String).*\\w+\\s*\\([^)]*\\)\\s*\\{)";
+// 
    // Use the DocumentByRegexSplitter
    // Parameters: regex, joinDelimiter, maxSegmentSize (chars), maxOverlap (chars), subSplitter
-   DocumentByRegexSplitter splitter2 = new DocumentByRegexSplitter(
-         regex,      // The regex to split by
-         "\\n\\n",   // The delimiter to join parts with if they fit in max size
-         1000,       // Max segment size in characters (adjust as needed)
-         100,                    // Max overlap in characters (adjust as needed)
-         splitter1
-   );
-   
-   
+// DocumentByRegexSplitter splitter2 = new DocumentByRegexSplitter(
+//       regex,      // The regex to split by
+//       "\\n\\n",   // The delimiter to join parts with if they fit in max size
+//       1000,       // Max segment size in characters (adjust as needed)
+//       100,                    // Max overlap in characters (adjust as needed)
+//       splitter1
+// );
+// 
+// 
    // SHOULD USE DocumentByCodeSplitter when available
-   
-   if (use_java_splitter) return splitter2;
-   
-   return splitter1;
+// 
+// if (use_java_splitter) return splitter2;
+// 
+// return splitter1;
 }
+
+
+private static class MultiTypeDocumentSplitter implements DocumentSplitter {
+   
+   private DocumentSplitter md_splitter;
+   private DocumentSplitter java_splitter;
+   private DocumentSplitter default_splitter;
+   
+   MultiTypeDocumentSplitter() {
+      md_splitter = new DocumentByRegexSplitter("(?=\n#{1,3} )", "\n",
+            800, 100);
+      // may need refinement for complex real-world code.
+      String regex = "(?=\\s*(public|protected|private|static|void|int|String).*\\w+\\s*\\([^)]*\\)\\s*\\{)";
+      DocumentSplitter splitter1 = new DocumentByLineSplitter(128,4);
+      java_splitter =  new DocumentByRegexSplitter(
+            regex,      // The regex to split by
+            "\\n\\n",   // The delimiter to join parts with if they fit in max size
+            1000,       // Max segment size in characters (adjust as needed)
+            100,                    // Max overlap in characters (adjust as needed)
+            splitter1);
+      default_splitter = DocumentSplitters.recursive(500, 50);
+    }
+   
+   @Override public List<TextSegment> split(Document doc) {
+      String fnm = doc.metadata().getString("file_name");
+      if (fnm != null) {
+         if (fnm.endsWith(".java")) {
+            return java_splitter.split(doc);
+          }
+         else if (fnm.endsWith(".md")) {
+            return md_splitter.split(doc);
+          }
+       }
+      
+      return default_splitter.split(doc);
+    }
+   
+}       // end of class MultiTypeDocumentSplitter
 
 
 

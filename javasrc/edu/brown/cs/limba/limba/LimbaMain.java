@@ -936,16 +936,28 @@ LimbaRag getRagModel()                  { return rag_model; }
 
 
 
-void setupRag()
+void setupRag(List<String> files)
 {
    IvyLog.logD("LIMBA","Get sources from bubbles " + workspace_name + " " +
       msg_server);
    
-   if (msg_server == null) {
+   List<File> sources = null;
+   if (files != null) {
+      sources = new ArrayList<>();
+      for (String s : files) {
+         File fs = new File(s);
+         sources.add(fs);
+       }
+      rag_model = null;
+    }
+   else if (msg_server == null) {
       rag_model = null;
     }
    else {
-      List<File> sources = msg_server.getSources();
+      sources = msg_server.getSources();
+    }
+   
+   if (sources != null) {
       IvyLog.logD("LIMBA","Found " + sources.size() + " sources");
       int mxsrc = getProperty("Limba.rag.max",10000);
       if (sources != null && !sources.isEmpty() && 
@@ -976,7 +988,7 @@ private final class RagStarter extends Thread {
     }
    
    @Override public void run() {
-      setupRag();
+      setupRag(null);
     }
    
 }       // end of inner class RagBuilder
@@ -1338,7 +1350,7 @@ private LimbaChatter getChain(ChatMemory mem,boolean usectx,
 
    ContentRetriever cr = null;
    if (rag_model == null && usectx) {
-      setupRag();
+      setupRag(null);
     }
    if (rag_model != null && usectx) {
       cr = rag_model.getContentRetriever();
