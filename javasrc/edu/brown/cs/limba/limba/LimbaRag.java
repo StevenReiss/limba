@@ -79,7 +79,6 @@ private JSONObject global_data;
 private boolean remove_old;
 private String chroma_url;
 
-private static boolean use_java_splitter = true;
 private static boolean rag_log = false;
 
 private static final int BLOCK_SIZE = 5;

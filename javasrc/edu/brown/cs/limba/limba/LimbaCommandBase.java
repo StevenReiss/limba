@@ -94,6 +94,9 @@ LimbaCommand createCommand(Element xml)
          prompt += "\n" + p1.trim();
        }
     }
+   if (IvyXml.getAttrBool(xml,"NOPROMPT")) {
+      prompt = null;
+    }
    
    switch (cmd) {
       case "PING" :
@@ -578,7 +581,7 @@ private class CommandSpec extends CommandQuery {
 
 private class CommandProject extends CommandBase {
    
-   List<String> file_set;
+   private List<String> file_set;
    
    CommandProject(Element xml) {
       super(xml);
